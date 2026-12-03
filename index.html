@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Incident Escalation & SLA Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172033;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 24px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+nav {
+    background: #1e3a8a;
+    padding: 12px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 14px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.section-title {
+    margin: 25px 0 15px;
+    color: #172554;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 28px;
+    color: #1d4ed8;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 17px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #2563eb;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.resolve {
+    background: #15803d;
+    padding: 7px 10px;
+    margin: 3px;
+}
+
+.delete {
+    background: #dc2626;
+    padding: 7px 10px;
+    margin: 3px;
+}
+
+.escalate {
+    background: #d97706;
+    padding: 7px 10px;
+    margin: 3px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #eff6ff;
+    color: #1e3a8a;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.status {
+    padding: 5px 9px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.Open { background: #dbeafe; color: #1d4ed8; }
+.Resolved { background: #dcfce7; color: #166534; }
+.Breached { background: #fee2e2; color: #b91c1c; }
+
+.priority {
+    font-weight: bold;
+}
+
+.P1 { color: #dc2626; }
+.P2 { color: #ea580c; }
+.P3 { color: #ca8a04; }
+.P4 { color: #15803d; }
+
+.alert {
+    background: #fff7ed;
+    border-left: 5px solid #ea580c;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.warning {
+    background: #fef3c7;
+    border-left: 5px solid #d97706;
+}
+
+.success {
+    background: #dcfce7;
+    border-left: 5px solid #16a34a;
+}
+
+.progress {
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 90px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #2563eb;
+}
+
+.report {
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+footer {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    header h1 { font-size: 19px; }
+    nav a { display: inline-block; margin: 7px; }
+    .container { padding: 10px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>IT INCIDENT ESCALATION & SLA MANAGEMENT</h1>
+    <p>Intelligent Incident Management and SLA Compliance System</p>
+</header>
+
+<nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#incident">Create Incident</a>
+    <a href="#records">Incident Records</a>
+    <a href="#sla">SLA Monitoring</a>
+    <a href="#reports">Reports</a>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<h2 class="section-title" id="dashboard">System Dashboard</h2>
+
+<div class="dashboard">
+    <div class="card">
+        <h3>Total Incidents</h3>
+        <h2 id="total">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Open Incidents</h3>
+        <h2 id="open">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Resolved Incidents</h3>
+        <h2 id="resolved">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>SLA Breaches</h3>
+        <h2 id="breached">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>SLA Compliance</h3>
+        <h2 id="compliance">100%</h2>
+    </div>
+</div>
+
+<!-- MODULE 1 -->
+<h2 class="section-title" id="incident">
+    Module 1: Incident Management & Escalation
+</h2>
+
+<div class="panel">
+    <h3>Register New IT Incident</h3>
+    <br>
+
+    <form id="incidentForm">
+
+        <div class="form-grid">
+
+            <div>
+                <label>Customer Name</label>
+                <input type="text" id="customer" required
+                placeholder="Enter customer name">
+            </div>
+
+            <div>
+                <label>Incident Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option>Network</option>
+                    <option>Hardware</option>
+                    <option>Software</option>
+                    <option>Server</option>
+                    <option>Email</option>
+                    <option>Security</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Impact</label>
+                <select id="impact" required>
+                    <option value="">Select Impact</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Urgency</label>
+                <select id="urgency" required>
+                    <option value="">Select Urgency</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+        </div>
+
+        <label>Incident Description</label>
+        <textarea id="description" required
+        placeholder="Describe the IT problem"></textarea>
+
+        <button type="submit">Submit Incident</button>
+    </form>
+</div>
+
+<!-- INCIDENT RECORDS -->
+<h2 class="section-title" id="records">Incident Records</h2>
+
+<div class="panel">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Engineer</th>
+                    <th>Level</th>
+                    <th>Status</th>
+                    <th>Remaining SLA</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="incidentTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODULE 2 -->
+<h2 class="section-title" id="sla">
+    Module 2: SLA Monitoring & Compliance
+</h2>
+
+<div class="panel">
+    <h3>SLA Monitoring System</h3>
+    <br>
+    <p>Warning is generated when 80% of the allowed SLA time is used.</p>
+    <p>Unresolved incidents are marked as breached and escalated when the SLA deadline is crossed.</p>
+    <br>
+    <div id="alerts">
+        <p>No SLA alerts currently.</p>
+    </div>
+</div>
+
+<!-- REPORTS -->
+<h2 class="section-title" id="reports">Manager Compliance Reports</h2>
+
+<div class="panel">
+    <h3>SLA Performance Report</h3>
+    <br>
+
+    <p class="report">Total Incidents: <strong id="rTotal">0</strong></p>
+    <p class="report">Resolved Incidents: <strong id="rResolved">0</strong></p>
+    <p class="report">Breached Incidents: <strong id="rBreached">0</strong></p>
+    <p class="report">Open Incidents: <strong id="rOpen">0</strong></p>
+    <p class="report">SLA Compliance: <strong id="rCompliance">100%</strong></p>
+
+    <br>
+    <button onclick="exportReport()">Export Report (CSV)</button>
+</div>
+
+</div>
+
+<footer>
+    <p>Intelligent IT Incident Escalation and SLA Compliance Management System</p>
+    <p>OOAD Project | Incident Management | SLA Monitoring</p>
+</footer>
+
+<script>
+
+// Store incidents in browser
+let incidents = JSON.parse(localStorage.getItem("itIncidents") || "[]");
+
+const slaTimes = {
+    P1: 60,
+    P2: 240,
+    P3: 1440,
+    P4: 2880
+};
+
+// Determine priority automatically
+function calculatePriority(impact, urgency) {
+
+    if (impact === "High" && urgency === "High") return "P1";
+    if (impact === "High" || urgency === "High") return "P2";
+    if (impact === "Medium" && urgency === "Medium") return "P3";
+
+    return "P4";
+}
+
+// Assign support engineer
+function assignEngineer(level, category) {
+
+    const engineers = {
+        L1: ["Arun", "Kumar", "Priya"],
+        L2: ["Rahul", "Divya", "Karthik"],
+        L3: ["Senior Engineer", "Technical Expert"]
+    };
+
+    const list = engineers[level];
+
+    // Select a deterministic engineer based on category and level
+    const index = (category.length + level.length) % list.length;
+    return list[index];
+}
+
+// Save data
+function saveData() {
+    localStorage.setItem("itIncidents", JSON.stringify(incidents));
+}
+
+// Register incident
+document.getElementById("incidentForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const customer = document.getElementById("customer").value.trim();
+    const category = document.getElementById("category").value;
+    const impact = document.getElementById("impact").value;
+    const urgency = document.getElementById("urgency").value;
+    const description = document.getElementById("description").value.trim();
+
+    const priority = calculatePriority(impact, urgency);
+
+    const id = "INC" + Date.now().toString().slice(-8);
+
+    const incident = {
+        id,
+        customer,
+        category,
+        impact,
+        urgency,
+        description,
+        priority,
+        level: "L1",
+        engineer: assignEngineer("L1", category),
+        status: "Open",
+        createdAt: Date.now(),
+        slaMinutes: slaTimes[priority],
+        warned: false,
+        breached: false,
+        escalations: 0,
+        resolvedAt: null
+    };
+
+    incidents.unshift(incident);
+
+    saveData();
+    this.reset();
+    render();
+
+    alert("Incident registered successfully!\nIncident ID: " + id +
+          "\nPriority: " + priority +
+          "\nAssigned to: " + incident.engineer);
+});
+
+// Calculate elapsed time
+function elapsedMinutes(incident) {
+    const end = incident.resolvedAt || Date.now();
+    return (end - incident.createdAt) / 60000;
+}
+
+// Remaining SLA time
+function remainingTime(incident) {
+    return Math.max(0, incident.slaMinutes - elapsedMinutes(incident));
+}
+
+// Format time
+function formatTime(minutes) {
+
+    if (minutes <= 0) return "0 min";
+
+    if (minutes < 60) return Math.ceil(minutes) + " min";
+
+    if (minutes < 1440) {
+        return Math.floor(minutes / 60) + " hr " +
+        Math.ceil(minutes % 60) + " min";
+    }
+
+    return Math.floor(minutes / 1440) + " days " +
+    Math.floor((minutes % 1440) / 60) + " hr";
+}
+
+// Automatic SLA monitoring
+function monitorSLA() {
+
+    incidents.forEach(incident => {
+
+        if (incident.status === "Resolved") return;
+
+        const elapsed = elapsedMinutes(incident);
+        const percentage = (elapsed / incident.slaMinutes) * 100;
+
+        // 80% warning
+        if (percentage >= 80 && !incident.warned) {
+            incident.warned = true;
+        }
+
+        // SLA breach and automatic escalation
+        if (percentage >= 100 && !incident.breached) {
+
+            incident.breached = true;
+            incident.status = "Breached";
+
+            if (incident.level === "L1") {
+                incident.level = "L2";
+                incident.escalations++;
+            } else if (incident.level === "L2") {
+                incident.level = "L3";
+                incident.escalations++;
+            }
+
+            incident.engineer =
+                assignEngineer(incident.level, incident.category);
+        }
+    });
+
+    saveData();
+}
+
+// Update dashboard and records
+function render() {
+
+    monitorSLA();
+
+    const total = incidents.length;
+    const open = incidents.filter(i => i.status === "Open").length;
+    const resolved = incidents.filter(i => i.status === "Resolved").length;
+    const breached = incidents.filter(i => i.breached).length;
+
+    const compliance = total === 0 ? 100 :
+        Math.round((resolved / total) * 100);
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("open").textContent = open;
+    document.getElementById("resolved").textContent = resolved;
+    document.getElementById("breached").textContent = breached;
+    document.getElementById("compliance").textContent = compliance + "%";
+
+    document.getElementById("rTotal").textContent = total;
+    document.getElementById("rResolved").textContent = resolved;
+    document.getElementById("rBreached").textContent = breached;
+    document.getElementById("rOpen").textContent = open;
+    document.getElementById("rCompliance").textContent = compliance + "%";
+
+    const table = document.getElementById("incidentTable");
+    table.innerHTML = "";
+
+    incidents.forEach(incident => {
+
+        const remaining = remainingTime(incident);
+        const elapsed = elapsedMinutes(incident);
+        const progress = Math.min(
+            100, (elapsed / incident.slaMinutes) * 100
+        );
+
+        const row = document.createElement("tr");
+
+        const cells = [
+            incident.id,
+            incident.customer,
+            incident.category,
+            incident.priority,
+            incident.engineer,
+            incident.level
+        ];
+
+        cells.forEach((value, index) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+
+            if (index === 3) {
+                td.className = "priority " + value;
+            }
+
+            row.appendChild(td);
+        });
+
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = "status " + incident.status;
+        status.textContent = incident.status;
+        statusCell.appendChild(status);
+        row.appendChild(statusCell);
+
+        const timeCell = document.createElement("td");
+        timeCell.textContent = incident.status === "Resolved"
+            ? "Completed"
+            : formatTime(remaining);
+
+        const bar = document.createElement("div");
+        bar.className = "progress";
+
+        const fill = document.createElement("div");
+        fill.className = "progress-bar";
+        fill.style.width = progress + "%";
+
+        bar.appendChild(fill);
+        timeCell.appendChild(bar);
+        row.appendChild(timeCell);
+
+        const actionCell = document.createElement("td");
+
+        if (incident.status !== "Resolved") {
+
+            const resolveBtn = document.createElement("button");
+            resolveBtn.className = "resolve";
+            resolveBtn.textContent = "Resolve";
+            resolveBtn.onclick = () => resolveIncident(incident.id);
+
+            actionCell.appendChild(resolveBtn);
+        }
+
+        row.appendChild(actionCell);
+        table.appendChild(row);
+    });
+
+    renderAlerts();
+}
+
+// Resolve incident
+function resolveIncident(id) {
+
+    const incident = incidents.find(i => i.id === id);
+
+    if (!incident || incident.status === "Resolved") return;
+
+    incident.status = "Resolved";
+    incident.resolvedAt = Date.now();
+
+    saveData();
+    render();
+
+    alert("Incident " + id + " resolved successfully!");
+}
+
+// SLA warning and manager alerts
+function renderAlerts() {
+
+    const alerts = document.getElementById("alerts");
+    alerts.innerHTML = "";
+
+    let count = 0;
+
+    incidents.forEach(incident => {
+
+        if (incident.status === "Resolved") return;
+
+        if (incident.breached) {
+
+            const div = document.createElement("div");
+            div.className = "alert";
+            div.textContent =
+                "SLA BREACH: " + incident.id +
+                " | Escalated to " + incident.level +
+                " | Assigned to " + incident.engineer;
+
+            alerts.appendChild(div);
+            count++;
+
+        } else if (incident.warned) {
+
+            const div = document.createElement("div");
+            div.className = "alert warning";
+            div.textContent =
+                "SLA WARNING: " + incident.id +
+                " | 80% of SLA time used. Remaining: " +
+                formatTime(remainingTime(incident));
+
+            alerts.appendChild(div);
+            count++;
+        }
+    });
+
+    if (count === 0) {
+        const p = document.createElement("p");
+        p.textContent = "No SLA alerts currently.";
+        alerts.appendChild(p);
+    }
+}
+
+// Export report
+function exportReport() {
+
+    const headers = [
+        "Incident ID", "Customer", "Category",
+        "Priority", "Engineer", "Support Level",
+        "Status", "SLA Minutes", "Escalations"
+    ];
+
+    const rows = incidents.map(i => [
+        i.id, i.customer, i.category,
+        i.priority, i.engineer, i.level,
+        i.status, i.slaMinutes, i.escalations
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "SLA_Compliance_Report.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// Refresh SLA timer every second
+render();
+setInterval(render, 1000);
+
+</script>
+
+</body>
+</html>
